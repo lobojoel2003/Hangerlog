@@ -44,8 +44,9 @@ First public release.
 - Docker image (amd64 + arm64) with automatic migrations, Docker Compose stack, health checks.
 - CI on every push and pull request: Prettier, ESLint, svelte-check, Vitest unit and database
   tests with coverage, Playwright end-to-end tests (desktop, phone and offline), Docker build.
-- Tag-driven releases: version check against `package.json` and this changelog, release bundle with
-  checksums, multi-arch images on GHCR tagged `X.Y.Z`, `X.Y`, `X`, `latest` and `X.Y.Z-build.N`.
+- Releases from a pushed `vX.Y.Z` tag or one click in the Actions tab (which creates the tag):
+  version check against `package.json` and this changelog, release bundle with checksums,
+  multi-arch images on GHCR tagged `X.Y.Z`, `X.Y`, `X`, `latest` and `X.Y.Z-build.N`.
 
 [Unreleased]: https://github.com/lobojoel2003/Hangerlog/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/lobojoel2003/Hangerlog/releases/tag/v1.0.0

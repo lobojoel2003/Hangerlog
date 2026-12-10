@@ -52,6 +52,9 @@ released. `npm run db:migrate` applies pending migrations; the Docker image appl
   The Release workflow checks that the tag matches `package.json` and the changelog, runs CI, builds
   the bundle and Docker images (build number = workflow run number) and publishes the GitHub release.
 
+  Without a terminal, commit the version bump and changelog to `main`, then use **Actions → Release →
+  Run workflow**. With the tag left empty it tags `v<package.json version>` and runs the same pipeline.
+
 ## Code of conduct
 
 Be kind, assume good faith, and keep discussion about the work. Maintainers may remove comments or

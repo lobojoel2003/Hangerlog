@@ -1,10 +1,12 @@
 name: Release
 
-# Push a tag like v1.2.3 (npm run release:patch && git push --follow-tags) to:
-#   1. run the full CI suite,
-#   2. build the versioned app bundle with the run number as build number,
-#   3. publish ghcr.io/<owner>/hangerlog:1.2.3, :1.2, :1 and :latest,
-#   4. create (or update) the GitHub release with notes from CHANGELOG.md and the bundle attached.
+# Two ways to cut a release; both run the full CI suite, build the versioned app bundle (the
+# workflow run number is the build number), publish ghcr.io/<owner>/hangerlog:X.Y.Z, :X.Y, :X and
+# :latest, and create the GitHub release with notes from CHANGELOG.md and the bundle attached.
+#
+#   From a terminal:  npm run release:patch && git push --follow-tags   (pushes tag vX.Y.Z)
+#   From GitHub:      Actions → Release → Run workflow on main. Leave "tag" empty to tag the
+#                     version in package.json; the tag is created if it does not exist yet.
 
 on:
   push:
@@ -12,8 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)release, e.g. v1.0.0
-        required: true
+        description: Tag to release. Leave empty to use v<package.json version> on the selected branch (created if missing).
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -24,8 +27,10 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify version
+    name: Verify version and tag
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag on manual runs
     outputs:
       tag: ${{ steps.v.outputs.tag }}
       version: ${{ steps.v.outputs.version }}
@@ -35,15 +40,30 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
       - id: v
-        name: Tag must match package.json
+        name: Tag must match package.json and CHANGELOG.md
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
           PKG="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="${INPUT_TAG:-$PKG}"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
           if [ "$TAG" != "$PKG" ]; then
             echo "::error::Tag $TAG does not match package.json version $PKG"
             exit 1
           fi
           grep -q "^## \[${PKG#v}\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for ${PKG#v}"; exit 1; }
+
+          if [ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Hangerlog $TAG"
+            git push origin "refs/tags/$TAG"
+            echo "::notice::Created tag $TAG at $(git rev-parse --short HEAD)"
+          fi
+
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${PKG#v}" >> "$GITHUB_OUTPUT"
           case "$TAG" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT";; *) echo "prerelease=false" >> "$GITHUB_OUTPUT";; esac

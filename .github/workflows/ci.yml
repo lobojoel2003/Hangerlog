@@ -122,8 +122,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [quality, test]
-    # Release builds publish versioned images from release.yml instead.
-    if: github.event_name != 'workflow_call' && !startsWith(github.ref, 'refs/tags/')
+    # Only when CI runs on its own: release.yml publishes the versioned images itself.
+    # (In a called workflow, github.workflow is the caller's name.)
+    if: github.workflow == 'CI'
     permissions:
       contents: read
       packages: write

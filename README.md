@@ -315,6 +315,10 @@ npm run release:patch      # or release:minor / release:major: bumps version, co
 git push --follow-tags     # the Release workflow does the rest
 ```
 
+Or release from GitHub without a terminal: **Actions → Release → Run workflow** on `main`. Leave
+the tag empty and the workflow tags the version in `package.json` (creating the tag if it doesn't
+exist), then runs the same pipeline.
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report
