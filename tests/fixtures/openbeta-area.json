@@ -1,0 +1,169 @@
+{
+	"data": {
+		"area": {
+			"uuid": "0b4a2f4e-6f0c-4d2e-9b8a-1c2d3e4f5a6b",
+			"area_name": "Fixture Bluffs",
+			"pathTokens": ["USA", "Washington", "Fixture County", "Fixture Bluffs"],
+			"metadata": { "lat": 47.1234, "lng": -121.5678, "leaf": false, "isBoulder": false },
+			"content": { "description": "A synthetic test area used by Hangerlog's unit tests." },
+			"climbs": [],
+			"children": [
+				{
+					"uuid": "1b4a2f4e-6f0c-4d2e-9b8a-1c2d3e4f5a6b",
+					"area_name": "Left Wall",
+					"pathTokens": ["USA", "Washington", "Fixture County", "Fixture Bluffs", "Left Wall"],
+					"metadata": { "lat": 47.1235, "lng": -121.5679, "leaf": true, "isBoulder": false },
+					"content": { "description": "" },
+					"climbs": [
+						{
+							"uuid": "a1111111-1111-4111-8111-111111111111",
+							"name": "Second Bolt Blues",
+							"fa": "A. Climber, 1991",
+							"length": 24,
+							"boltsCount": 8,
+							"grades": { "yds": "5.10a", "french": "6a+", "ewbank": null, "uiaa": null },
+							"type": {
+								"sport": true,
+								"trad": false,
+								"tr": false,
+								"mixed": false,
+								"aid": false,
+								"bouldering": false
+							},
+							"metadata": { "lat": 47.12351, "lng": -121.56791, "leftRightIndex": 2 },
+							"content": { "description": "Thin face to chains." }
+						},
+						{
+							"uuid": "a2222222-2222-4222-8222-222222222222",
+							"name": "Corner Pocket",
+							"fa": "",
+							"length": 0,
+							"boltsCount": 0,
+							"grades": { "yds": null, "french": "6b", "ewbank": null, "uiaa": null },
+							"type": {
+								"sport": true,
+								"trad": false,
+								"tr": false,
+								"mixed": false,
+								"aid": false,
+								"bouldering": false
+							},
+							"metadata": { "lat": 0, "lng": 0, "leftRightIndex": 1 },
+							"content": { "description": null }
+						},
+						{
+							"uuid": "a3333333-3333-4333-8333-333333333333",
+							"name": "Gear Fest",
+							"fa": null,
+							"length": 30,
+							"boltsCount": null,
+							"grades": { "yds": "5.9", "french": null, "ewbank": null, "uiaa": null },
+							"type": {
+								"sport": false,
+								"trad": true,
+								"tr": false,
+								"mixed": false,
+								"aid": false,
+								"bouldering": false
+							},
+							"metadata": { "lat": 47.1236, "lng": -121.568, "leftRightIndex": 3 },
+							"content": { "description": "" }
+						},
+						{
+							"uuid": "a4444444-4444-4444-8444-444444444444",
+							"name": "Bolted Crack",
+							"fa": null,
+							"length": 20,
+							"boltsCount": 3,
+							"grades": { "yds": "5.10c", "french": null, "ewbank": null, "uiaa": null },
+							"type": {
+								"sport": false,
+								"trad": true,
+								"tr": false,
+								"mixed": false,
+								"aid": false,
+								"bouldering": false
+							},
+							"metadata": { "lat": 47.1236, "lng": -121.568, "leftRightIndex": 4 },
+							"content": { "description": "" }
+						}
+					],
+					"children": []
+				},
+				{
+					"uuid": "2b4a2f4e-6f0c-4d2e-9b8a-1c2d3e4f5a6b",
+					"area_name": "Boulders",
+					"pathTokens": ["USA", "Washington", "Fixture County", "Fixture Bluffs", "Boulders"],
+					"metadata": { "lat": 47.124, "lng": -121.569, "leaf": true, "isBoulder": true },
+					"content": { "description": "" },
+					"climbs": [
+						{
+							"uuid": "a5555555-5555-4555-8555-555555555555",
+							"name": "Sit Start",
+							"fa": null,
+							"length": 4,
+							"boltsCount": null,
+							"grades": { "yds": null, "french": null, "ewbank": null, "uiaa": null },
+							"type": {
+								"sport": false,
+								"trad": false,
+								"tr": false,
+								"mixed": false,
+								"aid": false,
+								"bouldering": true
+							},
+							"metadata": { "lat": 47.124, "lng": -121.569, "leftRightIndex": 1 },
+							"content": { "description": "" }
+						}
+					],
+					"children": []
+				},
+				{
+					"uuid": "3b4a2f4e-6f0c-4d2e-9b8a-1c2d3e4f5a6b",
+					"area_name": "Right Wall",
+					"pathTokens": ["USA", "Washington", "Fixture County", "Fixture Bluffs", "Right Wall"],
+					"metadata": { "lat": 47.1238, "lng": -121.5672, "leaf": false, "isBoulder": false },
+					"content": { "description": "" },
+					"climbs": [],
+					"children": [
+						{
+							"uuid": "4b4a2f4e-6f0c-4d2e-9b8a-1c2d3e4f5a6b",
+							"area_name": "Upper Tier",
+							"pathTokens": [
+								"USA",
+								"Washington",
+								"Fixture County",
+								"Fixture Bluffs",
+								"Right Wall",
+								"Upper Tier"
+							],
+							"metadata": { "lat": 47.1239, "lng": -121.5671, "leaf": true, "isBoulder": false },
+							"content": { "description": "" },
+							"climbs": [
+								{
+									"uuid": "a6666666-6666-4666-8666-666666666666",
+									"name": "Second Bolt Blues",
+									"fa": null,
+									"length": 18,
+									"boltsCount": 6,
+									"grades": { "yds": "5.11b", "french": null, "ewbank": null, "uiaa": null },
+									"type": {
+										"sport": true,
+										"trad": false,
+										"tr": false,
+										"mixed": false,
+										"aid": false,
+										"bouldering": false
+									},
+									"metadata": { "lat": 47.12391, "lng": -121.56711, "leftRightIndex": 1 },
+									"content": { "description": "" }
+								}
+							],
+							"children": []
+						}
+					]
+				}
+			]
+		}
+	}
+}
