@@ -1,0 +1,73 @@
+# Local stack: Postgres + PostGIS and Hangerlog with demo data.
+#   docker compose up --build        then open http://localhost:3000
+# Add S3-compatible photo storage (MinIO) with:  docker compose --profile s3 up --build
+
+name: hangerlog
+
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hangerlog
+      POSTGRES_PASSWORD: hangerlog
+      POSTGRES_DB: hangerlog
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hangerlog -d hangerlog']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0}
+    image: ghcr.io/lobojoel2003/hangerlog:${HANGERLOG_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgres://hangerlog:hangerlog@db:5432/hangerlog
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_BUCKET: ${S3_BUCKET:-hangerlog-photos}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-hangerlog}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-hangerlog-secret}
+      S3_FORCE_PATH_STYLE: 'true'
+      PUBLIC_MAP_STYLE_URL: ${PUBLIC_MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/liberty}
+    volumes:
+      - uploads:/data
+
+  minio:
+    profiles: ['s3']
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: hangerlog
+      MINIO_ROOT_PASSWORD: hangerlog-secret
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio-data:/data
+
+  minio-init:
+    profiles: ['s3']
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 hangerlog hangerlog-secret; do sleep 1; done;
+      mc mb --ignore-existing local/hangerlog-photos"
+
+volumes:
+  db-data:
+  uploads:
+  minio-data:

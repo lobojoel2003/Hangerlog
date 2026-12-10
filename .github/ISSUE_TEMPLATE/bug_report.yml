@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in Hangerlog does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a route page
+        2. Tap bolt 3
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the app footer or /api/health, e.g. v1.0.0 (build 42, abc1234)
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Phone (iOS), Phone (Android), Desktop, Other]
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Context
+      options:
+        - label: It happened while offline or on a weak signal

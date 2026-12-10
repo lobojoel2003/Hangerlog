@@ -1,0 +1,193 @@
+name: Release
+
+# Push a tag like v1.2.3 (npm run release:patch && git push --follow-tags) to:
+#   1. run the full CI suite,
+#   2. build the versioned app bundle with the run number as build number,
+#   3. publish ghcr.io/<owner>/hangerlog:1.2.3, :1.2, :1 and :latest,
+#   4. create (or update) the GitHub release with notes from CHANGELOG.md and the bundle attached.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)release, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - id: v
+        name: Tag must match package.json
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::Tag $TAG does not match package.json version $PKG"
+            exit 1
+          fi
+          grep -q "^## \[${PKG#v}\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for ${PKG#v}"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG#v}" >> "$GITHUB_OUTPUT"
+          case "$TAG" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT";; *) echo "prerelease=false" >> "$GITHUB_OUTPUT";; esac
+
+  ci:
+    name: CI
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      packages: write
+
+  bundle:
+    name: Build release bundle
+    needs: [verify, ci]
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ needs.verify.outputs.version }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: |
+          export GIT_SHA="$(git rev-parse HEAD)"
+          export BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          npm run build
+      - name: Package
+        run: |
+          NAME="hangerlog-${{ needs.verify.outputs.tag }}"
+          mkdir -p "dist/$NAME"
+          cp -r build migrations scripts package.json package-lock.json .npmrc README.md CHANGELOG.md LICENSE LICENSE-DATA.md docker-entrypoint.sh "dist/$NAME/"
+          mkdir -p "dist/$NAME/src" && cp -r src/lib "dist/$NAME/src/lib"
+          cat > "dist/$NAME/BUILD_INFO" <<INFO
+          version=${APP_VERSION}
+          build=${BUILD_NUMBER}
+          commit=$(git rev-parse HEAD)
+          built=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          INFO
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          (cd dist && sha256sum "$NAME.tar.gz" > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+
+  image:
+    name: Publish Docker image
+    needs: [verify, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+      - id: info
+        run: |
+          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hangerlog" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.info.outputs.image }}
+          flavor: latest=${{ needs.verify.outputs.prerelease == 'false' }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.verify.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.verify.outputs.tag }},enable=${{ needs.verify.outputs.prerelease == 'false' }}
+            type=semver,pattern={{major}},value=${{ needs.verify.outputs.tag }},enable=${{ needs.verify.outputs.prerelease == 'false' }}
+            type=raw,value=${{ needs.verify.outputs.version }}-build.${{ github.run_number }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            APP_VERSION=${{ needs.verify.outputs.version }}
+            BUILD_NUMBER=${{ github.run_number }}
+            GIT_SHA=${{ steps.info.outputs.sha }}
+            BUILD_DATE=${{ steps.info.outputs.date }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    name: GitHub release
+    needs: [verify, bundle, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.verify.outputs.tag }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify.outputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: dist
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on=1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          {
+            echo ""
+            echo "### Install"
+            echo ""
+            echo '```bash'
+            echo "docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hangerlog:${VERSION}"
+            echo '```'
+            echo ""
+            echo "Build ${GITHUB_RUN_NUMBER} · commit ${GITHUB_SHA::7}"
+          } >> notes.md
+      - name: Create or update release
+        run: |
+          FLAGS=""
+          if [ "${{ needs.verify.outputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Hangerlog $TAG" --notes-file notes.md $FLAGS
+          else
+            gh release create "$TAG" --title "Hangerlog $TAG" --notes-file notes.md --verify-tag $FLAGS
+          fi
+          gh release upload "$TAG" dist/*.tar.gz dist/SHA256SUMS --clobber
