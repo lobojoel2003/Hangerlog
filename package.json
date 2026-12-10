@@ -59,7 +59,7 @@
 		"postgres": "^3.4.11"
 	},
 	"devDependencies": {
-		"@eslint/js": "^9.39.5",
+		"@eslint/js": "^10.0.1",
 		"@playwright/test": "1.65.2",
 		"@sveltejs/adapter-node": "^5.5.8",
 		"@sveltejs/kit": "^2.70.4",
@@ -67,10 +67,10 @@
 		"@types/geojson": "^7946.0.16",
 		"@types/node": "^22.19.0",
 		"@vitest/coverage-v8": "^5.1.2",
-		"eslint": "^9.39.5",
+		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
-		"globals": "^16.5.0",
+		"globals": "^17.15.0",
 		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^3.5.2",
 		"svelte": "^5.60.2",
