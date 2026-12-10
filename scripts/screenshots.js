@@ -13,6 +13,10 @@ const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }
 
 const browser = await chromium.launch();
 
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} email
+ */
 async function login(page, email) {
 	await page.goto(`${base}/login`, { waitUntil: 'networkidle' });
 	await page.getByLabel('Email').fill(email);
@@ -21,7 +25,12 @@ async function login(page, email) {
 	await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 
-/** Photo-heavy pages compress far better as JPEG; UI-only pages stay PNG. */
+/**
+ * Photo-heavy pages compress far better as JPEG; UI-only pages stay PNG.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} name
+ * @param {{ photo?: boolean }} [options]
+ */
 async function shot(page, name, { photo = false } = {}) {
 	await page.waitForTimeout(900); // let the map and fonts settle
 	const file = `${name}.${photo ? 'jpg' : 'png'}`;

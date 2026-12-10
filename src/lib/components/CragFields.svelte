@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ENVIRONMENTS, ENVIRONMENT_LABELS, type Environment } from '$lib/domain';
+	import { ENVIRONMENTS, ENVIRONMENT_LABELS, type Environment } from '#lib/domain.ts';
 
 	let {
 		values = {},
@@ -48,9 +48,9 @@
 		<label for="environment">Climate <span class="hint">(drives corrosion)</span></label>
 		<select id="environment" name="environment">
 			{#each ENVIRONMENTS as e (e)}
-				<option value={e} selected={e === (values.environment ?? 'inland')}
-					>{ENVIRONMENT_LABELS[e]}</option
-				>
+				<option value={e} selected={e === (values.environment ?? 'inland')}>
+					{ENVIRONMENT_LABELS[e]}
+				</option>
 			{/each}
 		</select>
 	</div>

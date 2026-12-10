@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { Band } from '$lib/risk';
+	import type { Band } from '#lib/risk.ts';
 
 	export interface TopoBolt {
 		id: string;
@@ -21,7 +21,7 @@
 </script>
 
 <script lang="ts">
-	import { BAND_INFO } from '$lib/risk';
+	import { BAND_INFO } from '#lib/risk.ts';
 
 	let {
 		bolts,

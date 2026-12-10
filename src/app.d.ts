@@ -1,5 +1,5 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
-import type { SessionUser } from '$lib/server/auth';
+import type { SessionUser } from '#lib/server/auth.ts';
 
 declare global {
 	const __APP_VERSION__: string;

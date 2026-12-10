@@ -1,6 +1,6 @@
 // Loads bolts with their open reports and current hardware, then scores them with $lib/risk.
 
-import type { BoltKind, Environment, Issue, Method, Severity, SteelGrade } from '$lib/domain';
+import type { BoltKind, Environment, Issue, Method, Severity, SteelGrade } from '#lib/domain.ts';
 import {
 	scoreBolt,
 	scoreCrag,
@@ -8,7 +8,7 @@ import {
 	type BoltRisk,
 	type CragHealth,
 	type RouteRisk
-} from '$lib/risk';
+} from '#lib/risk.ts';
 import type { Sql } from './db';
 
 export interface BoltRow {

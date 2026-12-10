@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import BandPill from '$lib/components/BandPill.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { BAND_INFO } from '$lib/risk';
-	import { ISSUE_INFO, SEVERITY_INFO, TRAFFIC_LABELS } from '$lib/domain';
-	import { formatDate, plural, timeAgo } from '$lib/format';
+	import BandPill from '#lib/components/BandPill.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { BAND_INFO } from '#lib/risk.ts';
+	import { ISSUE_INFO, SEVERITY_INFO, TRAFFIC_LABELS } from '#lib/domain.ts';
+	import { formatDate, plural, timeAgo } from '#lib/format.ts';
 
 	let { data } = $props();
 
@@ -53,9 +53,9 @@
 				<option value="">All crags</option>
 				{#each data.crags as c (c.slug)}<option value={c.slug}>{c.name}</option>{/each}
 			</select>
-			<button class="btn" onclick={() => window.print()}
-				><Icon name="print" /> Print work sheet</button
-			>
+			<button class="btn" onclick={() => window.print()}>
+				<Icon name="print" /> Print work sheet
+			</button>
 		</div>
 	</header>
 
@@ -115,9 +115,9 @@
 									href="/crags/{item.crag.slug}/routes/{item.route.slug}?bolt={b.position}"
 									title={b.reasons.join(', ')}
 								>
-									<span class="m" class:anchor={b.kind === 'anchor'}
-										>{b.kind === 'anchor' ? 'A' : b.position}</span
-									>
+									<span class="m" class:anchor={b.kind === 'anchor'}>
+										{b.kind === 'anchor' ? 'A' : b.position}
+									</span>
 									<span>{BAND_INFO[b.band].label}</span>
 									<span class="why">{b.reasons.join(' · ')}</span>
 								</a>
@@ -129,17 +129,17 @@
 								>
 									<span class="ms">
 										{#each g.bolts as b (b.id)}
-											<span class="m sm" class:anchor={b.kind === 'anchor'}
-												>{b.kind === 'anchor' ? 'A' : b.position}</span
-											>
+											<span class="m sm" class:anchor={b.kind === 'anchor'}>
+												{b.kind === 'anchor' ? 'A' : b.position}
+											</span>
 										{/each}
 									</span>
 									<span>{BAND_INFO[g.band].label}</span>
-									<span class="why"
-										>{g.bolts.length === 1 ? 'aging' : `${g.bolts.length} aging bolts`}{g.reason
+									<span class="why">
+										{g.bolts.length === 1 ? 'aging' : `${g.bolts.length} aging bolts`}{g.reason
 											? ` · ${g.reason}`
-											: ''}</span
-									>
+											: ''}
+									</span>
 								</span>
 							{/each}
 						</div>

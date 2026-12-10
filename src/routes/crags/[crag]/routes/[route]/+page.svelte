@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { stayOnPage } from '#lib/forms.ts';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import Topo from '$lib/components/Topo.svelte';
-	import BandPill from '$lib/components/BandPill.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import ReportForm from '$lib/components/ReportForm.svelte';
-	import InstallForm from '$lib/components/InstallForm.svelte';
-	import { BAND_INFO } from '$lib/risk';
+	import Topo from '#lib/components/Topo.svelte';
+	import BandPill from '#lib/components/BandPill.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import ReportForm from '#lib/components/ReportForm.svelte';
+	import InstallForm from '#lib/components/InstallForm.svelte';
+	import { BAND_INFO } from '#lib/risk.ts';
 	import {
 		ISSUE_INFO,
 		METHOD_LABELS,
@@ -16,12 +17,12 @@
 		TRAFFIC_LABELS,
 		boltLabel,
 		can
-	} from '$lib/domain';
-	import { formatDate, timeAgo } from '$lib/format';
-	import { formatUsd } from '$lib/grant-report';
-	import { queueReport, reportFormData, reportUrl } from '$lib/offline/outbox';
-	import { refreshQueued, requestBackgroundSync } from '$lib/offline/status.svelte';
-	import { todayIso } from '$lib/format';
+	} from '#lib/domain.ts';
+	import { formatDate, timeAgo } from '#lib/format.ts';
+	import { formatUsd } from '#lib/grant-report.ts';
+	import { queueReport, reportFormData, reportUrl } from '#lib/offline/outbox.ts';
+	import { refreshQueued, requestBackgroundSync } from '#lib/offline/status.svelte.ts';
+	import { todayIso } from '#lib/format.ts';
 
 	let { data, form } = $props();
 
@@ -41,9 +42,9 @@
 		if (!b) return;
 		mode = 'view';
 		flash = null;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('bolt', String(b.position));
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		goto(url, { replace: true, reset: false });
 	}
 
 	let topoBolts = $derived(
@@ -86,7 +87,7 @@
 						text: 'Thanks! Your report is in. Rebolters will see it in the work queue.'
 					}
 				: { kind: 'info', text: 'Saved on this phone. It will send itself when you have signal.' };
-		if (outcome === 'sent') await invalidateAll();
+		if (outcome === 'sent') await refreshAll();
 	}
 
 	async function looksGood() {
@@ -100,7 +101,7 @@
 			fields
 		};
 		const label = boltLabel(selected).toLowerCase();
-		let res: Response | null = null;
+		let res: Response | null;
 		try {
 			res = navigator.onLine
 				? await fetch(reportUrl(selected.id), { method: 'POST', body: reportFormData(queued) })
@@ -110,7 +111,7 @@
 		}
 		if (res?.ok) {
 			flash = { kind: 'success', text: `Logged: ${label} checked and looks good.` };
-			await invalidateAll();
+			await refreshAll();
 		} else if (!res || res.status >= 500) {
 			await queueReport(queued);
 			await refreshQueued();
@@ -195,9 +196,9 @@
 					Dashed outline = age unknown and not inspected in 3 years.
 				{:else}
 					No bolts mapped on this route yet.
-					{#if canEditTopo}<a href="/crags/{data.crag.slug}/routes/{data.route.slug}/edit"
-							>Add bolts</a
-						>.{/if}
+					{#if canEditTopo}<a href="/crags/{data.crag.slug}/routes/{data.route.slug}/edit">
+							Add bolts
+						</a>.{/if}
 				{/if}
 			</p>
 			<div class="legend tiny">
@@ -235,8 +236,10 @@
 										</span>
 									</span>
 									{#if b.openReports.length}
-										<span class="count"><Icon name="alert" size={13} /> {b.openReports.length}</span
-										>
+										<span class="count">
+											<Icon name="alert" size={13} />
+											{b.openReports.length}
+										</span>
 									{/if}
 									<BandPill band={b.risk.band} compact />
 								</button>
@@ -260,10 +263,10 @@
 						<button
 							class="btn btn-ghost btn-sm"
 							onclick={() => {
-								const url = new URL(page.url);
+								const url = new URL(page.url.href);
 								url.searchParams.delete('bolt');
 								mode = 'view';
-								goto(url, { replaceState: true, noScroll: true });
+								goto(url, { replace: true, reset: false });
 							}}
 						>
 							<Icon name="back" size={15} /> All bolts
@@ -304,8 +307,8 @@
 										? `~${data.route.boltedYear}`
 										: 'Unknown'}
 								{#if b.risk.ageYears !== null}<span class="muted">
-										({b.risk.ageYears} yrs)</span
-									>{/if}
+										({b.risk.ageYears} yrs)
+									</span>{/if}
 							</dd>
 						</div>
 						<div>
@@ -431,20 +434,20 @@
 										class="ev report sev-{r.severity}"
 										class:closed={r.status === 'resolved' || r.status === 'dismissed'}
 									>
-										<span class="ev-icon"
-											><Icon name={r.issue === 'ok' ? 'check' : 'alert'} size={14} /></span
-										>
+										<span class="ev-icon">
+											<Icon name={r.issue === 'ok' ? 'check' : 'alert'} size={14} />
+										</span>
 										<div class="ev-body">
 											<div class="spread">
 												<strong>
 													{ISSUE_INFO[r.issue].label}
-													{#if r.issue !== 'ok'}<span class="sev-tag"
-															>{SEVERITY_INFO[r.severity].label}</span
-														>{/if}
+													{#if r.issue !== 'ok'}<span class="sev-tag">
+															{SEVERITY_INFO[r.severity].label}
+														</span>{/if}
 												</strong>
-												<span class="tiny muted" title={formatDate(r.observedOn)}
-													>{timeAgo(r.createdAt)}</span
-												>
+												<span class="tiny muted" title={formatDate(r.observedOn)}>
+													{timeAgo(r.createdAt)}
+												</span>
 											</div>
 											{#if r.note}<p class="small">{r.note}</p>{/if}
 											{#if r.photoId}
@@ -459,34 +462,34 @@
 											{/if}
 											<p class="tiny muted">
 												{r.reporterName ?? 'Anonymous climber'} · seen {formatDate(r.observedOn)}
-												{#if r.issue !== 'ok'}· <span class="status status-{r.status}"
-														>{r.status}</span
-													>{/if}
+												{#if r.issue !== 'ok'}· <span class="status status-{r.status}">
+														{r.status}
+													</span>{/if}
 												{#if r.resolutionNote && r.issue !== 'ok'}· {r.resolutionNote}{/if}
 											</p>
 											{#if canTriage && (r.status === 'open' || r.status === 'acknowledged') && r.issue !== 'ok'}
 												<div class="row triage">
 													{#if r.status === 'open'}
-														<form method="POST" action="?/triage" use:enhance>
+														<form method="POST" action="?/triage" use:enhance={stayOnPage}>
 															<input type="hidden" name="reportId" value={r.id} />
-															<button class="btn btn-sm" name="status" value="acknowledged"
-																>Acknowledge</button
-															>
+															<button class="btn btn-sm" name="status" value="acknowledged">
+																Acknowledge
+															</button>
 														</form>
 													{/if}
-													<form method="POST" action="?/triage" use:enhance>
+													<form method="POST" action="?/triage" use:enhance={stayOnPage}>
 														<input type="hidden" name="reportId" value={r.id} />
 														<input type="hidden" name="note" value="Closed without new hardware" />
-														<button class="btn btn-sm" name="status" value="resolved"
-															>Resolve</button
-														>
+														<button class="btn btn-sm" name="status" value="resolved">
+															Resolve
+														</button>
 													</form>
-													<form method="POST" action="?/triage" use:enhance>
+													<form method="POST" action="?/triage" use:enhance={stayOnPage}>
 														<input type="hidden" name="reportId" value={r.id} />
 														<input type="hidden" name="note" value="Not a real problem" />
-														<button class="btn btn-sm btn-danger" name="status" value="dismissed"
-															>Dismiss</button
-														>
+														<button class="btn btn-sm btn-danger" name="status" value="dismissed">
+															Dismiss
+														</button>
 													</form>
 												</div>
 											{/if}

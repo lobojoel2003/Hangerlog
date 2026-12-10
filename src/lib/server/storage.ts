@@ -4,7 +4,16 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { env } from '$env/dynamic/private';
+import {
+	S3_ACCESS_KEY_ID,
+	S3_BUCKET,
+	S3_ENDPOINT,
+	S3_FORCE_PATH_STYLE,
+	S3_REGION,
+	S3_SECRET_ACCESS_KEY,
+	STORAGE_DRIVER,
+	UPLOAD_DIR
+} from '$app/env/private';
 import type { Sql } from './db';
 
 export interface StoredObject {
@@ -62,12 +71,12 @@ class S3Storage implements StorageDriver {
 		this.clientPromise = this.sdk.then(
 			({ S3Client }) =>
 				new S3Client({
-					region: env.S3_REGION || 'us-east-1',
-					endpoint: env.S3_ENDPOINT || undefined,
-					forcePathStyle: env.S3_FORCE_PATH_STYLE === 'true',
+					region: S3_REGION,
+					endpoint: S3_ENDPOINT,
+					forcePathStyle: S3_FORCE_PATH_STYLE,
 					credentials:
-						env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY
-							? { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY }
+						S3_ACCESS_KEY_ID && S3_SECRET_ACCESS_KEY
+							? { accessKeyId: S3_ACCESS_KEY_ID, secretAccessKey: S3_SECRET_ACCESS_KEY }
 							: undefined
 				})
 		);
@@ -114,11 +123,11 @@ let driver: StorageDriver | null = null;
 
 export function storage(): StorageDriver {
 	if (!driver) {
-		if (env.STORAGE_DRIVER === 's3') {
-			if (!env.S3_BUCKET) throw new Error('S3_BUCKET is required when STORAGE_DRIVER=s3');
-			driver = new S3Storage(env.S3_BUCKET);
+		if (STORAGE_DRIVER === 's3') {
+			if (!S3_BUCKET) throw new Error('S3_BUCKET is required when STORAGE_DRIVER=s3');
+			driver = new S3Storage(S3_BUCKET);
 		} else {
-			driver = new LocalStorage(path.resolve(env.UPLOAD_DIR || './uploads'));
+			driver = new LocalStorage(path.resolve(UPLOAD_DIR));
 		}
 	}
 	return driver;

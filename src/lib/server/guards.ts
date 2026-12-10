@@ -1,5 +1,5 @@
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
-import { can, type Action } from '$lib/domain';
+import { can, type Action } from '#lib/domain.ts';
 import type { SessionUser } from './auth';
 
 /** Ensures a signed-in user allowed to perform `action`; redirects guests to sign in. */

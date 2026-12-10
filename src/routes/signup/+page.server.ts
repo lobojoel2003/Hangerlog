@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { createSession } from '$lib/server/auth';
-import { hashPassword, PASSWORD_MIN_LENGTH } from '$lib/server/password';
-import { rateLimit } from '$lib/server/ratelimit';
-import { safeNext } from '$lib/server/redirect';
+import { db } from '#lib/server/db.ts';
+import { createSession } from '#lib/server/auth.ts';
+import { hashPassword, PASSWORD_MIN_LENGTH } from '#lib/server/password.ts';
+import { rateLimit } from '#lib/server/ratelimit.ts';
+import { safeNext } from '#lib/server/redirect.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

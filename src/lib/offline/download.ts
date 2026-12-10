@@ -1,7 +1,7 @@
 // "Save for offline": caches a crag's pages, data, topo photos and basemap tiles
 // so the whole crag works with no signal at the base of the wall.
 
-import { fillTemplate, tilesForBBox, type BBox } from '$lib/tiles';
+import { fillTemplate, tilesForBBox, type BBox } from '#lib/tiles.ts';
 import { MAP_CACHE, PAGE_CACHE, PHOTO_CACHE } from './caches';
 
 export interface OfflineManifest {

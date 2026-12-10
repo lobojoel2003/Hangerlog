@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { METHODS, METHOD_LABELS, STEEL_GRADES, STEEL_LABELS } from '$lib/domain';
-	import { compressOrOriginal } from '$lib/image';
-	import { todayIso } from '$lib/format';
+	import { METHODS, METHOD_LABELS, STEEL_GRADES, STEEL_LABELS } from '#lib/domain.ts';
+	import { compressOrOriginal } from '#lib/image.ts';
+	import { todayIso } from '#lib/format.ts';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -54,7 +54,7 @@
 		}
 		return async ({ result, update }) => {
 			busy = false;
-			await update({ reset: false });
+			await update({ reset: false, navigate: false });
 			if (result.type === 'success') ondone();
 		};
 	}}
@@ -64,9 +64,9 @@
 		<h3>
 			{isOriginal ? 'Document existing hardware' : 'Log new hardware'} on {boltLabel.toLowerCase()}
 		</h3>
-		<button type="button" class="btn btn-ghost btn-sm" onclick={oncancel} aria-label="Cancel"
-			><Icon name="x" /></button
-		>
+		<button type="button" class="btn btn-ghost btn-sm" onclick={oncancel} aria-label="Cancel">
+			<Icon name="x" />
+		</button>
 	</div>
 
 	{#if error}<div class="alert alert-error">{error}</div>{/if}
@@ -220,8 +220,7 @@
 			id="notes-{boltId}"
 			name="notes"
 			maxlength="2000"
-			placeholder="Old hole patched with epoxy and rock dust; new hole 15 cm left."
-		></textarea>
+			placeholder="Old hole patched with epoxy and rock dust; new hole 15 cm left."></textarea>
 	</div>
 
 	<div class="field">

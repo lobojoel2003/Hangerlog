@@ -1,5 +1,5 @@
-import { db } from '$lib/server/db';
-import { DATA_ATTRIBUTION, DATA_LICENSE, exportRows } from '$lib/server/export';
+import { db } from '#lib/server/db.ts';
+import { DATA_ATTRIBUTION, DATA_LICENSE, exportRows } from '#lib/server/export.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url }) => {

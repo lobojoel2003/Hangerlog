@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Icon from '$lib/components/Icon.svelte';
-	import { ENVIRONMENTS, ENVIRONMENT_LABELS } from '$lib/domain';
-	import { plural } from '$lib/format';
+	import Icon from '#lib/components/Icon.svelte';
+	import { ENVIRONMENTS, ENVIRONMENT_LABELS } from '#lib/domain.ts';
+	import { plural } from '#lib/format.ts';
 
 	let { data, form } = $props();
 	let busy = $state(false);
@@ -15,8 +15,9 @@
 		<p class="eyebrow">Stewards</p>
 		<h1>Import routes from OpenBeta</h1>
 		<p class="muted">
-			Pull a crag and its sport routes from <a href="https://openbeta.io" rel="external">OpenBeta</a
-			>, the open climbing route database. Bolt counts from OpenBeta become bolt diagrams.
+			Pull a crag and its sport routes from <a href="https://openbeta.io" rel="external">
+				OpenBeta
+			</a>, the open climbing route database. Bolt counts from OpenBeta become bolt diagrams.
 			Re-importing updates names and grades in place and never touches bolt history.
 		</p>
 	</header>
@@ -31,7 +32,7 @@
 			busy = true;
 			return async ({ update }) => {
 				busy = false;
-				await update({ reset: false });
+				await update({ reset: false, navigate: false });
 			};
 		}}
 	>
@@ -46,10 +47,9 @@
 			/>
 		</div>
 		<div class="field">
-			<label for="json"
-				>…or a saved OpenBeta JSON response <span class="hint">(for offline or bulk imports)</span
-				></label
-			>
+			<label for="json">
+				…or a saved OpenBeta JSON response <span class="hint">(for offline or bulk imports)</span>
+			</label>
 			<input id="json" name="json" type="file" accept="application/json,.json" />
 		</div>
 		<div class="form-grid">
@@ -67,9 +67,9 @@
 				</select>
 			</div>
 			<div class="field">
-				<label for="defaultBoltedYear"
-					>Typical bolting year <span class="hint">(if known)</span></label
-				>
+				<label for="defaultBoltedYear">
+					Typical bolting year <span class="hint">(if known)</span>
+				</label>
 				<input
 					id="defaultBoltedYear"
 					name="defaultBoltedYear"
@@ -80,16 +80,16 @@
 				/>
 			</div>
 		</div>
-		<label class="check"
-			><input type="checkbox" name="includeTrad" /> Include trad routes that have bolts</label
-		>
+		<label class="check">
+			<input type="checkbox" name="includeTrad" /> Include trad routes that have bolts
+		</label>
 		<div class="row">
-			<button class="btn" formaction="?/preview" disabled={busy}
-				><Icon name="search" /> Preview</button
-			>
-			<button class="btn btn-primary" formaction="?/import" disabled={busy}
-				><Icon name="import" /> Import</button
-			>
+			<button class="btn" formaction="?/preview" disabled={busy}>
+				<Icon name="search" /> Preview
+			</button>
+			<button class="btn btn-primary" formaction="?/import" disabled={busy}>
+				<Icon name="import" /> Import
+			</button>
 		</div>
 	</form>
 
@@ -104,12 +104,11 @@
 			</p>
 			<div class="table-wrap">
 				<table>
-					<thead
-						><tr
-							><th>Route</th><th>Grade</th><th>Sector</th><th>Type</th><th class="num">Bolts</th
-							></tr
-						></thead
-					>
+					<thead>
+						<tr>
+							<th>Route</th><th>Grade</th><th>Sector</th><th>Type</th><th class="num">Bolts</th>
+						</tr>
+					</thead>
 					<tbody>
 						{#each p.routes as r, i (i)}
 							<tr>

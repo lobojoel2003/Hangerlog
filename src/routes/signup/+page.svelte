@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Logo from '$lib/components/Logo.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 
 	let { data, form } = $props();
 	let next = $derived(page.url.searchParams.get('next') ?? '/');
@@ -50,9 +50,9 @@
 				/>
 			</div>
 			<div class="field">
-				<label for="password"
-					>Password <span class="hint">({data.minLength}+ characters)</span></label
-				>
+				<label for="password">
+					Password <span class="hint">({data.minLength}+ characters)</span>
+				</label>
 				<input
 					id="password"
 					name="password"

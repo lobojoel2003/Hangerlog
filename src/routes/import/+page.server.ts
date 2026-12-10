@@ -1,12 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { ENVIRONMENTS } from '$lib/domain';
-import { areaFromJson, fetchArea, parseAreaId, planImport, type OBArea } from '$lib/openbeta';
-import { db } from '$lib/server/db';
-import { FormError, bool, file, num, oneOf, uuid } from '$lib/server/form';
-import { assertAction, requireAction } from '$lib/server/guards';
-import { applyImport } from '$lib/server/importer';
-import { listOrganizations } from '$lib/server/queries';
+import { OPENBETA_API_URL } from '$app/env/private';
+import { ENVIRONMENTS } from '#lib/domain.ts';
+import { areaFromJson, fetchArea, parseAreaId, planImport, type OBArea } from '#lib/openbeta.ts';
+import { db } from '#lib/server/db.ts';
+import { FormError, bool, file, num, oneOf, uuid } from '#lib/server/form.ts';
+import { assertAction, requireAction } from '#lib/server/guards.ts';
+import { applyImport } from '#lib/server/importer.ts';
+import { listOrganizations } from '#lib/server/queries.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -29,7 +29,7 @@ async function readArea(form: FormData): Promise<OBArea> {
 	if (!id)
 		throw new FormError('Paste an OpenBeta area URL or UUID, or upload a saved JSON response');
 	try {
-		return await fetchArea(id, { endpoint: env.OPENBETA_API_URL || undefined });
+		return await fetchArea(id, { endpoint: OPENBETA_API_URL });
 	} catch (err) {
 		throw new FormError(
 			`Could not reach OpenBeta: ${err instanceof Error ? err.message : 'unknown error'}. You can upload a saved JSON response instead.`

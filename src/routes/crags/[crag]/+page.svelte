@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { env } from '$env/dynamic/public';
-	import Map from '$lib/components/Map.svelte';
-	import HealthRing from '$lib/components/HealthRing.svelte';
-	import BandPill from '$lib/components/BandPill.svelte';
-	import BandBar from '$lib/components/BandBar.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { BAND_INFO } from '$lib/risk';
-	import { ENVIRONMENT_LABELS, TRAFFIC_LABELS, can } from '$lib/domain';
-	import { formatDate, plural } from '$lib/format';
-	import { savedCrags, saveCragOffline, type SavedCrag } from '$lib/offline/download';
-	import { mapStyleUrl } from '$lib/map-style';
+	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
+	import Map from '#lib/components/Map.svelte';
+	import HealthRing from '#lib/components/HealthRing.svelte';
+	import BandPill from '#lib/components/BandPill.svelte';
+	import BandBar from '#lib/components/BandBar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { BAND_INFO } from '#lib/risk.ts';
+	import { ENVIRONMENT_LABELS, TRAFFIC_LABELS, can } from '#lib/domain.ts';
+	import { formatDate, plural } from '#lib/format.ts';
+	import { savedCrags, saveCragOffline, type SavedCrag } from '#lib/offline/download.ts';
+	import { mapStyleUrl } from '#lib/map-style.ts';
 
 	let { data } = $props();
 	let crag = $derived(data.crag);
@@ -85,7 +85,7 @@
 		try {
 			saved = await saveCragOffline(
 				crag.slug,
-				mapStyleUrl(env.PUBLIC_MAP_STYLE_URL),
+				mapStyleUrl(PUBLIC_MAP_STYLE_URL),
 				(done, total) => (progress = { done, total })
 			);
 		} catch (err) {
@@ -121,9 +121,9 @@
 			<div class="row">
 				<BandPill band={crag.health.band} />
 				{#if crag.openbetaUuid}
-					<a class="tiny" href="https://openbeta.io/area/{crag.openbetaUuid}" rel="external"
-						>OpenBeta ↗</a
-					>
+					<a class="tiny" href="https://openbeta.io/area/{crag.openbetaUuid}" rel="external">
+						OpenBeta ↗
+					</a>
 				{/if}
 			</div>
 		</div>
@@ -140,9 +140,9 @@
 			</button>
 			{#if can(data.user?.role, 'manage-crags')}
 				<a class="btn" href="/crags/{crag.slug}/edit"><Icon name="edit" /> Edit</a>
-				<a class="btn btn-primary" href="/crags/{crag.slug}/routes/new"
-					><Icon name="plus" /> Route</a
-				>
+				<a class="btn btn-primary" href="/crags/{crag.slug}/routes/new">
+					<Icon name="plus" /> Route
+				</a>
 			{/if}
 		</div>
 	</header>
@@ -171,13 +171,13 @@
 			<strong>{crag.stats.replacedThisYear}</strong><span>replaced this year</span>
 		</div>
 		<div class="card stat">
-			<strong class="date"
-				>{formatDate(crag.stats.lastReplacement, {
+			<strong class="date">
+				{formatDate(crag.stats.lastReplacement, {
 					year: 'numeric',
 					month: 'short',
 					day: undefined
-				})}</strong
-			><span>last rebolt</span>
+				})}
+			</strong><span>last rebolt</span>
 		</div>
 	</div>
 
@@ -239,9 +239,10 @@
 										{/if}
 									</span>
 									{#if r.risk.openReports}
-										<span class="reports" title="Open reports"
-											><Icon name="alert" size={14} /> {r.risk.openReports}</span
-										>
+										<span class="reports" title="Open reports">
+											<Icon name="alert" size={14} />
+											{r.risk.openReports}
+										</span>
 									{/if}
 									<BandPill band={r.risk.band} score={r.risk.hazard} />
 								</a>

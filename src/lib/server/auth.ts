@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import type { Role } from '$lib/domain';
+import { dev } from '$app/env';
+import type { Role } from '#lib/domain.ts';
 import { db } from './db';
 
 export const SESSION_COOKIE = 'hl_session';

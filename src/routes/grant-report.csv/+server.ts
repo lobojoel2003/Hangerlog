@@ -1,8 +1,8 @@
-import { buildGrantReport, grantReportCsv } from '$lib/grant-report';
-import { db } from '$lib/server/db';
-import { loadInstallationRows } from '$lib/server/grant';
-import { parseGrantFilter } from '$lib/server/grant-filter';
-import { assertAction } from '$lib/server/guards';
+import { buildGrantReport, grantReportCsv } from '#lib/grant-report.ts';
+import { db } from '#lib/server/db.ts';
+import { loadInstallationRows } from '#lib/server/grant.ts';
+import { parseGrantFilter } from '#lib/server/grant-filter.ts';
+import { assertAction } from '#lib/server/guards.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {

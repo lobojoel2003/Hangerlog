@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CragFields from '$lib/components/CragFields.svelte';
+	import CragFields from '#lib/components/CragFields.svelte';
 
 	let { data, form } = $props();
 </script>

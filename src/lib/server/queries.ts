@@ -8,8 +8,8 @@ import type {
 	RouteType,
 	Severity,
 	SteelGrade
-} from '$lib/domain';
-import type { Band, CragHealth, RouteRisk } from '$lib/risk';
+} from '#lib/domain.ts';
+import type { Band, CragHealth, RouteRisk } from '#lib/risk.ts';
 import type { Sql } from './db';
 import { cragHealthFor, groupBy, loadScoredBolts, routeRiskFor, type ScoredBolt } from './health';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BAND_INFO, type Band } from '$lib/risk';
+	import { BAND_INFO, type Band } from '#lib/risk.ts';
 
 	let {
 		health,

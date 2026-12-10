@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Logo from '$lib/components/Logo.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 
 	let { form } = $props();
 	let next = $derived(page.url.searchParams.get('next') ?? '/');

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { APP_VERSION, BUILD_DATE, BUILD_NUMBER, GIT_SHA } from '$lib/version';
+import { db } from '#lib/server/db.ts';
+import { APP_VERSION, BUILD_DATE, BUILD_NUMBER, GIT_SHA } from '#lib/version.ts';
 import type { RequestHandler } from './$types';
 
 /** Liveness + readiness probe used by Docker, uptime monitors and the release smoke test. */

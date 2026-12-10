@@ -1,6 +1,6 @@
 // Reactive connectivity + outbox state shared across the UI.
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { countQueued, flushOutbox } from './outbox';
 
 export const connectivity = $state({
@@ -46,7 +46,8 @@ export function startOffline(onSynced?: () => void) {
 
 	if ('serviceWorker' in navigator && !import.meta.env.DEV) {
 		navigator.serviceWorker
-			.register('/service-worker.js')
+			// SvelteKit 3 builds the worker as an ES module, so it must be registered as one.
+			.register('/service-worker.js', { type: 'module' })
 			.then(() => navigator.serviceWorker.ready)
 			.then(() => (connectivity.swReady = true))
 			.catch((err) => console.warn('Service worker registration failed', err));
@@ -66,9 +67,13 @@ export function startOffline(onSynced?: () => void) {
 /** Ask the service worker to retry the outbox when signal returns, even if the tab is closed. */
 export async function requestBackgroundSync() {
 	try {
-		const reg = await navigator.serviceWorker?.ready;
+		// getRegistration() resolves to undefined when no worker is installed, whereas
+		// `serviceWorker.ready` would wait forever and leave the report form spinning.
+		const reg = await navigator.serviceWorker?.getRegistration();
 		const sync = (
-			reg as ServiceWorkerRegistration & { sync?: { register(tag: string): Promise<void> } }
+			reg as
+				| (ServiceWorkerRegistration & { sync?: { register(tag: string): Promise<void> } })
+				| undefined
 		)?.sync;
 		await sync?.register('hangerlog-outbox');
 	} catch {

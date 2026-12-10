@@ -1,10 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { parseCrag } from '$lib/server/crag-form';
-import { FormError } from '$lib/server/form';
-import { assertAction, requireAction } from '$lib/server/guards';
-import { createCrag } from '$lib/server/mutations';
-import { listOrganizations } from '$lib/server/queries';
+import { db } from '#lib/server/db.ts';
+import { parseCrag } from '#lib/server/crag-form.ts';
+import { FormError } from '#lib/server/form.ts';
+import { assertAction, requireAction } from '#lib/server/guards.ts';
+import { createCrag } from '#lib/server/mutations.ts';
+import { listOrganizations } from '#lib/server/queries.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

@@ -1,9 +1,13 @@
 <script lang="ts">
-	import { ISSUES, ISSUE_INFO, SEVERITY_INFO, type Issue, type Severity } from '$lib/domain';
-	import { compressOrOriginal } from '$lib/image';
-	import { queueReport, reportFormData, reportUrl } from '$lib/offline/outbox';
-	import { connectivity, refreshQueued, requestBackgroundSync } from '$lib/offline/status.svelte';
-	import { todayIso } from '$lib/format';
+	import { ISSUES, ISSUE_INFO, SEVERITY_INFO, type Issue, type Severity } from '#lib/domain.ts';
+	import { compressOrOriginal } from '#lib/image.ts';
+	import { queueReport, reportFormData, reportUrl } from '#lib/offline/outbox.ts';
+	import {
+		connectivity,
+		refreshQueued,
+		requestBackgroundSync
+	} from '#lib/offline/status.svelte.ts';
+	import { todayIso } from '#lib/format.ts';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -188,8 +192,7 @@
 			id="note-{boltId}"
 			bind:value={note}
 			maxlength="2000"
-			placeholder="Hanger spins a quarter turn by hand; rust streak below."
-		></textarea>
+			placeholder="Hanger spins a quarter turn by hand; rust streak below."></textarea>
 	</div>
 
 	<div class="form-grid">

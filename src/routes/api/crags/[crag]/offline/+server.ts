@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { bboxAround, bboxOf } from '$lib/tiles';
+import { db } from '#lib/server/db.ts';
+import { bboxAround, bboxOf } from '#lib/tiles.ts';
 import type { RequestHandler } from './$types';
 
 /** Everything a phone needs to use this crag with no signal. */

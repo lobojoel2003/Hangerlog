@@ -1,12 +1,17 @@
 import { error, fail } from '@sveltejs/kit';
-import { can } from '$lib/domain';
-import { db } from '$lib/server/db';
-import { parseRoute } from '$lib/server/crag-form';
-import { FormError, bool, file, isUuid, num } from '$lib/server/form';
-import { assertAction, requireAction } from '$lib/server/guards';
-import { saveTopoPositions, setBoltCount, setTopoPhoto, updateRoute } from '$lib/server/mutations';
-import { getRoute } from '$lib/server/queries';
-import { PhotoError, savePhoto } from '$lib/server/storage';
+import { can } from '#lib/domain.ts';
+import { db } from '#lib/server/db.ts';
+import { parseRoute } from '#lib/server/crag-form.ts';
+import { FormError, bool, file, isUuid, num } from '#lib/server/form.ts';
+import { assertAction, requireAction } from '#lib/server/guards.ts';
+import {
+	saveTopoPositions,
+	setBoltCount,
+	setTopoPhoto,
+	updateRoute
+} from '#lib/server/mutations.ts';
+import { getRoute } from '#lib/server/queries.ts';
+import { PhotoError, savePhoto } from '#lib/server/storage.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

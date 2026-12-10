@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { ROLES, ROLE_LABELS } from '$lib/domain';
-	import { formatDate } from '$lib/format';
+	import { stayOnPage } from '#lib/forms.ts';
+	import { ROLES, ROLE_LABELS } from '#lib/domain.ts';
+	import { formatDate } from '#lib/format.ts';
 
 	let { data, form } = $props();
 </script>
@@ -30,16 +31,16 @@
 						<td class="small">{u.email}</td>
 						<td class="small muted">{formatDate(u.createdAt)}</td>
 						<td>
-							<form method="POST" action="?/role" use:enhance class="row">
+							<form method="POST" action="?/role" use:enhance={stayOnPage} class="row">
 								<input type="hidden" name="userId" value={u.id} />
 								<select
 									name="role"
 									aria-label="Role for {u.displayName}"
 									onchange={(e) => e.currentTarget.form?.requestSubmit()}
 								>
-									{#each ROLES as r (r)}<option value={r} selected={r === u.role}
-											>{ROLE_LABELS[r]}</option
-										>{/each}
+									{#each ROLES as r (r)}<option value={r} selected={r === u.role}>
+											{ROLE_LABELS[r]}
+										</option>{/each}
 								</select>
 							</form>
 						</td>

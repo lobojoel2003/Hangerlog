@@ -1,5 +1,5 @@
 <script lang="ts">
-	import RouteFields from '$lib/components/RouteFields.svelte';
+	import RouteFields from '#lib/components/RouteFields.svelte';
 
 	let { data, form } = $props();
 </script>

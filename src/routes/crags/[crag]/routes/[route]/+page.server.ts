@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { METHODS, REPORT_STATUSES, STEEL_GRADES } from '$lib/domain';
-import { db } from '$lib/server/db';
-import { FormError, bool, cents, date, file, num, oneOf, str, uuid } from '$lib/server/form';
-import { assertAction } from '$lib/server/guards';
-import { logInstallation, setReportStatus } from '$lib/server/mutations';
-import { fundingSources, getRoute } from '$lib/server/queries';
-import { PhotoError, savePhoto } from '$lib/server/storage';
+import { METHODS, REPORT_STATUSES, STEEL_GRADES } from '#lib/domain.ts';
+import { db } from '#lib/server/db.ts';
+import { FormError, bool, cents, date, file, num, oneOf, str, uuid } from '#lib/server/form.ts';
+import { assertAction } from '#lib/server/guards.ts';
+import { logInstallation, setReportStatus } from '#lib/server/mutations.ts';
+import { fundingSources, getRoute } from '#lib/server/queries.ts';
+import { PhotoError, savePhoto } from '#lib/server/storage.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

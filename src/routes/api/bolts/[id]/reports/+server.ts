@@ -1,11 +1,11 @@
 import { error, json } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { ISSUES, SEVERITIES, can, type Severity } from '$lib/domain';
-import { db } from '$lib/server/db';
-import { FormError, date, file, isUuid, num, oneOf, str, uuid } from '$lib/server/form';
-import { createReport } from '$lib/server/mutations';
-import { rateLimit } from '$lib/server/ratelimit';
-import { PhotoError, savePhoto } from '$lib/server/storage';
+import { ALLOW_GUEST_REPORTS } from '$app/env/private';
+import { ISSUES, SEVERITIES, can, type Severity } from '#lib/domain.ts';
+import { db } from '#lib/server/db.ts';
+import { FormError, date, file, isUuid, num, oneOf, str, uuid } from '#lib/server/form.ts';
+import { createReport } from '#lib/server/mutations.ts';
+import { rateLimit } from '#lib/server/ratelimit.ts';
+import { PhotoError, savePhoto } from '#lib/server/storage.ts';
 import type { RequestHandler } from './$types';
 
 /**
@@ -16,7 +16,7 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async ({ params, request, locals, getClientAddress }) => {
 	if (!isUuid(params.id)) error(404, 'Bolt not found');
 	const user = locals.user;
-	if (!user && env.ALLOW_GUEST_REPORTS === 'false') error(401, 'Please sign in to report');
+	if (!user && !ALLOW_GUEST_REPORTS) error(401, 'Please sign in to report');
 	if (user && !can(user.role, 'report')) error(403, 'Your role does not allow reporting');
 
 	const limiterKey = user ? `u:${user.id}` : `ip:${getClientAddress()}`;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ROUTE_TYPES, TRAFFIC_LABELS, type RouteType } from '$lib/domain';
+	import { ROUTE_TYPES, TRAFFIC_LABELS, type RouteType } from '#lib/domain.ts';
 
 	let {
 		values = {}
@@ -43,9 +43,9 @@
 	<div class="field">
 		<label for="routeType">Type</label>
 		<select id="routeType" name="routeType">
-			{#each ROUTE_TYPES as t (t)}<option value={t} selected={t === (values.routeType ?? 'sport')}
-					>{t}</option
-				>{/each}
+			{#each ROUTE_TYPES as t (t)}<option value={t} selected={t === (values.routeType ?? 'sport')}>
+					{t}
+				</option>{/each}
 		</select>
 	</div>
 	<div class="field">

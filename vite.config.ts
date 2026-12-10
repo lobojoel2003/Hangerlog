@@ -1,3 +1,4 @@
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import { readFileSync } from 'node:fs';
@@ -22,7 +23,17 @@ const buildNumber: string = process.env.BUILD_NUMBER ?? process.env.GITHUB_RUN_N
 const buildDate: string = process.env.BUILD_DATE ?? new Date().toISOString();
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [
+		sveltekit({
+			adapter: adapter({ out: 'build', precompress: true }),
+			// The app registers the service worker itself (see src/lib/offline/status.svelte.ts)
+			// so it can skip registration in development.
+			serviceWorker: { register: false },
+			// Root-relative asset URLs, so the prerendered /offline page still loads its scripts when
+			// the service worker serves it as the fallback for any URL that was not saved.
+			paths: { relative: false }
+		})
+	],
 	define: {
 		__APP_VERSION__: JSON.stringify(version),
 		__BUILD_NUMBER__: JSON.stringify(buildNumber),

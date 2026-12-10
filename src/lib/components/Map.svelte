@@ -16,9 +16,12 @@
 	import { onMount } from 'svelte';
 	import type { FeatureCollection, Point } from 'geojson';
 	import { goto } from '$app/navigation';
-	import { env } from '$env/dynamic/public';
-	import { contourPattern, fallbackStyle, mapStyleUrl, resolveStyle } from '$lib/map-style';
+	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
+	import { contourPattern, fallbackStyle, mapStyleUrl, resolveStyle } from '#lib/map-style.ts';
 	import 'maplibre-gl/dist/maplibre-gl.css';
+	// maplibre-gl 6 looks for its worker next to its own module, which no longer exists once Vite
+	// bundles it. Ship the (self-contained) worker as an asset and point maplibre at it.
+	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 	let {
 		points,
@@ -55,8 +58,9 @@
 		let disposed = false;
 
 		(async () => {
-			const maplibregl = (await import('maplibre-gl')).default;
-			const configured = mapStyleUrl(env.PUBLIC_MAP_STYLE_URL);
+			const maplibregl = await import('maplibre-gl');
+			maplibregl.setWorkerUrl(maplibreWorkerUrl);
+			const configured = mapStyleUrl(PUBLIC_MAP_STYLE_URL);
 			const resolved = await resolveStyle(configured);
 			if (disposed) return;
 			const plain = resolved === null;

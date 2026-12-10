@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BAND_INFO, type Band } from '$lib/risk';
+	import { BAND_INFO, type Band } from '#lib/risk.ts';
 
 	let { counts, label = 'routes' }: { counts: Record<Band, number>; label?: string } = $props();
 	const order: Band[] = ['urgent', 'replace', 'watch', 'good'];
@@ -24,9 +24,11 @@
 </div>
 <div class="legend tiny">
 	{#each order as b (b)}
-		<span class="band-{b}"
-			><span class="dot"></span> {counts[b]} {BAND_INFO[b].label.toLowerCase()}</span
-		>
+		<span class="band-{b}">
+			<span class="dot"></span>
+			{counts[b]}
+			{BAND_INFO[b].label.toLowerCase()}
+		</span>
 	{/each}
 </div>
 

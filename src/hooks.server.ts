@@ -1,5 +1,5 @@
-import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { SESSION_COOKIE, validateSession } from '$lib/server/auth';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { SESSION_COOKIE, validateSession } from '#lib/server/auth.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get(SESSION_COOKIE);
@@ -21,7 +21,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-export const handleError: HandleServerError = ({ error, event, status }) => {
-	if (status !== 404) console.error(`${event.request.method} ${event.url.pathname}`, error);
-	return { message: status === 404 ? 'Not found' : 'Something went wrong on our side' };
+// Runs for every error. Errors raised on purpose with `error(...)` (kind "app") and SvelteKit's own
+// 404s and the like (kind "framework") keep their status and message; only unexpected exceptions
+// are logged and replaced with a generic message so internals never leak to the browser.
+export const handleError: HandleServerError = ({ kind, error, event }) => {
+	if (kind !== 'unknown') return;
+	console.error(`${event.request.method} ${event.url.pathname}`, error);
+	return { message: 'Something went wrong on our side' };
 };

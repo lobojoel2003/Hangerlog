@@ -1,9 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { parseRoute } from '$lib/server/crag-form';
-import { FormError, num } from '$lib/server/form';
-import { assertAction, requireAction } from '$lib/server/guards';
-import { createRoute } from '$lib/server/mutations';
+import { db } from '#lib/server/db.ts';
+import { parseRoute } from '#lib/server/crag-form.ts';
+import { FormError, num } from '#lib/server/form.ts';
+import { assertAction, requireAction } from '#lib/server/guards.ts';
+import { createRoute } from '#lib/server/mutations.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

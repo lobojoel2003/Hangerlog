@@ -1,29 +1,33 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
 // Offline strategy
 //   app shell (build output, static files)  precached on install
 //   pages and __data.json                   network first, cached copy when offline
 //   /photos/*                               cache first (photos never change)
 //   cross-origin map style, tiles, glyphs   cache first, refreshed in the background
 //   queued bolt reports                     sent on Background Sync where supported
+//
+// Type-checked against the WebWorker lib by ./tsconfig.json (`npm run check`).
 
-import { build, files, prerendered, version } from '$service-worker';
-import { MAP_CACHE, PAGE_CACHE, PHOTO_CACHE } from '$lib/offline/caches';
-import { flushOutbox } from '$lib/offline/outbox';
+import { version } from '$app/env';
+import { assets, immutable, prerendered } from '$app/manifest';
+import { self as sw } from '$app/service-worker';
+import { MAP_CACHE, PAGE_CACHE, PHOTO_CACHE } from '#lib/offline/caches.ts';
+import { flushOutbox } from '#lib/offline/outbox.ts';
 
-const sw = self as unknown as ServiceWorkerGlobalScope;
 const SHELL_CACHE = `hangerlog-shell-${version}`;
-const SHELL = [...build, ...files, ...prerendered];
+// Manifest paths are relative to the app's base path; resolve them against the worker's scope.
+const SHELL = [...immutable, ...assets, ...prerendered].map(
+	({ path }) => new URL(path, sw.registration.scope).pathname
+);
+// Public runtime settings that every page imports. It is generated per server start, so it is
+// fetched network-first and kept for offline use rather than precached as immutable.
+const RUNTIME_ENV = new URL('_app/env.js', sw.registration.scope).pathname;
 const MAX_MAP_ENTRIES = 6000;
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches
 			.open(SHELL_CACHE)
-			.then((c) => c.addAll(SHELL))
+			.then((c) => c.addAll([...SHELL, RUNTIME_ENV]))
 			.then(() => sw.skipWaiting())
 	);
 });
@@ -109,6 +113,11 @@ sw.addEventListener('fetch', (event) => {
 				})
 			);
 		}
+		return;
+	}
+
+	if (url.pathname === RUNTIME_ENV) {
+		event.respondWith(networkFirst(request, SHELL_CACHE));
 		return;
 	}
 

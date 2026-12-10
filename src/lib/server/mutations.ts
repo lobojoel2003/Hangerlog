@@ -6,8 +6,8 @@ import type {
 	RouteType,
 	Severity,
 	SteelGrade
-} from '$lib/domain';
-import { slugify, uniqueSlug } from '$lib/slug';
+} from '#lib/domain.ts';
+import { slugify, uniqueSlug } from '#lib/slug.ts';
 import type { Sql } from './db';
 
 export interface NewReport {

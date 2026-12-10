@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Band } from '$lib/risk';
+	import type { Band } from '#lib/risk.ts';
 
 	// A compact horizontal read-out of a route's bolts: bolt 1 on the left, anchor on the right.
 	let { bolts }: { bolts: { kind: 'bolt' | 'anchor'; band: Band }[] } = $props();

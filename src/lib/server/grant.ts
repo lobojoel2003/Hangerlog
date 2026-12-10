@@ -1,4 +1,4 @@
-import type { InstallationRow } from '$lib/grant-report';
+import type { InstallationRow } from '#lib/grant-report.ts';
 import type { Sql } from './db';
 
 export interface GrantFilter {

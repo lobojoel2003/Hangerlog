@@ -12,6 +12,37 @@ test('health map lists crags and the routes to fix first', async ({ page }) => {
 	await expect(fixFirst.first()).toContainText('Urgent');
 });
 
+test('health map draws crag markers without console errors', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => {
+		if (m.type() === 'error') errors.push(m.text());
+	});
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+	// The crag markers are built by maplibre's web workers; a broken worker URL only shows up here.
+	await page.waitForTimeout(1500);
+	expect(errors).toEqual([]);
+});
+
+test('a crag page opened once still loads with no signal', async ({ page, context }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.evaluate(async () => {
+		await navigator.serviceWorker.ready;
+	});
+	await page.reload({ waitUntil: 'networkidle' });
+	await page.goto('/crags/ochre-canyon', { waitUntil: 'networkidle' });
+
+	await context.setOffline(true);
+	await page.goto('/crags/ochre-canyon');
+	await expect(page.getByRole('heading', { name: 'Ochre Canyon' })).toBeVisible();
+	await page.goto('/crags/ochre-canyon/routes/never-opened');
+	await expect(
+		page.getByRole('heading', { name: "This page isn't saved on your phone" })
+	).toBeVisible();
+	await context.setOffline(false);
+});
+
 test('crag page ranks routes and filters to those needing attention', async ({ page }) => {
 	await page.goto('/crags/tamarack-wall');
 	await expect(page.getByRole('heading', { name: 'Tamarack Wall' })).toBeVisible();

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { connectivity, syncNow } from '$lib/offline/status.svelte';
+	import { connectivity, syncNow } from '#lib/offline/status.svelte.ts';
 </script>
 
 {#if !connectivity.online || connectivity.queued > 0}
@@ -18,9 +18,9 @@
 			Offline
 		{/if}
 		{#if connectivity.queued > 0}
-			<span class="count"
-				>{connectivity.syncing ? 'Sending…' : `${connectivity.queued} queued`}</span
-			>
+			<span class="count">
+				{connectivity.syncing ? 'Sending…' : `${connectivity.queued} queued`}
+			</span>
 		{/if}
 	</button>
 {/if}

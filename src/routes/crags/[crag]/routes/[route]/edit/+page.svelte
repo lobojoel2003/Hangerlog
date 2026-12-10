@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Topo, { schematicPosition } from '$lib/components/Topo.svelte';
-	import RouteFields from '$lib/components/RouteFields.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { boltLabel } from '$lib/domain';
-	import { compressOrOriginal } from '$lib/image';
+	import { stayOnPage } from '#lib/forms.ts';
+	import Topo, { schematicPosition } from '#lib/components/Topo.svelte';
+	import RouteFields from '#lib/components/RouteFields.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { boltLabel } from '#lib/domain.ts';
+	import { compressOrOriginal } from '#lib/image.ts';
 
 	let { data, form } = $props();
 
@@ -120,7 +121,7 @@
 							if (photo.width) formData.set('photoWidth', String(photo.width));
 							if (photo.height) formData.set('photoHeight', String(photo.height));
 						}
-						return async ({ update }) => update({ reset: true });
+						return async ({ update }) => update({ reset: true, navigate: false });
 					}}
 				>
 					<label class="photo-pick">
@@ -128,9 +129,9 @@
 						<span>{photoName || (data.route.topo ? 'Replace photo' : 'Choose photo')}</span>
 						<input class="sr-only" type="file" name="photo" accept="image/*" onchange={onPhoto} />
 					</label>
-					<button class="btn btn-sm" disabled={!photoName}
-						><Icon name="upload" size={15} /> Upload</button
-					>
+					<button class="btn btn-sm" disabled={!photoName}>
+						<Icon name="upload" size={15} /> Upload
+					</button>
 				</form>
 			</div>
 
@@ -151,36 +152,36 @@
 				</div>
 				<div class="row">
 					<button type="button" class="btn btn-sm" onclick={nextBolt}>Next bolt</button>
-					<button type="button" class="btn btn-sm" onclick={autoPlace}
-						><Icon name="move" size={15} /> Auto-place</button
-					>
+					<button type="button" class="btn btn-sm" onclick={autoPlace}>
+						<Icon name="move" size={15} /> Auto-place
+					</button>
 				</div>
 				<form
 					method="POST"
 					action="?/positions"
 					use:enhance={() =>
 						async ({ update }) => {
-							await update({ reset: false });
+							await update({ reset: false, navigate: false });
 							dirty = false;
 						}}
 				>
 					<input type="hidden" name="positions" value={serialized} />
-					<button class="btn btn-primary btn-block save" disabled={!dirty}
-						><Icon name="check" /> Save positions</button
-					>
+					<button class="btn btn-primary btn-block save" disabled={!dirty}>
+						<Icon name="check" /> Save positions
+					</button>
 				</form>
 			</div>
 
 			<div class="card card-pad">
 				<h2>3 · Bolt count</h2>
-				<form method="POST" action="?/bolts" use:enhance class="row">
+				<form method="POST" action="?/bolts" use:enhance={stayOnPage} class="row">
 					<label class="inline">
 						Lead bolts
 						<input type="number" name="count" min="0" max="80" value={leadCount} />
 					</label>
-					<label class="inline check"
-						><input type="checkbox" name="hasAnchor" checked={hasAnchor} /> Anchor</label
-					>
+					<label class="inline check">
+						<input type="checkbox" name="hasAnchor" checked={hasAnchor} /> Anchor
+					</label>
 					<button class="btn btn-sm">Update</button>
 				</form>
 				<p class="tiny muted">Bolts with reports or hardware on record are never deleted.</p>
@@ -194,7 +195,7 @@
 						action="?/details"
 						use:enhance={() =>
 							async ({ update }) =>
-								update({ reset: false })}
+								update({ reset: false, navigate: false })}
 					>
 						<RouteFields
 							values={{

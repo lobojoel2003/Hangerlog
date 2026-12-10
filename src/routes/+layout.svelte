@@ -1,20 +1,20 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import Logo from '$lib/components/Logo.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import OfflineBadge from '$lib/components/OfflineBadge.svelte';
-	import { startOffline } from '$lib/offline/status.svelte';
-	import { PAGE_CACHE } from '$lib/offline/caches';
-	import { can, ROLE_LABELS } from '$lib/domain';
-	import { VERSION_LABEL, BUILD_DATE } from '$lib/version';
+	import Logo from '#lib/components/Logo.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import OfflineBadge from '#lib/components/OfflineBadge.svelte';
+	import { startOffline } from '#lib/offline/status.svelte.ts';
+	import { PAGE_CACHE } from '#lib/offline/caches.ts';
+	import { can, ROLE_LABELS } from '#lib/domain.ts';
+	import { VERSION_LABEL, BUILD_DATE } from '#lib/version.ts';
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
 
-	onMount(() => startOffline(() => invalidateAll()));
+	onMount(() => startOffline(() => refreshAll()));
 
 	/** Pages cached for offline use show the signed-in view; drop them on sign-out. */
 	function clearOfflinePages() {
@@ -79,9 +79,9 @@
 			{#if data.user}
 				<details class="user">
 					<summary>
-						<span class="avatar" aria-hidden="true"
-							>{data.user.displayName.slice(0, 1).toUpperCase()}</span
-						>
+						<span class="avatar" aria-hidden="true">
+							{data.user.displayName.slice(0, 1).toUpperCase()}
+						</span>
 						<span class="sr-only">Account menu</span>
 					</summary>
 					<div class="menu card">
@@ -90,15 +90,16 @@
 							<span class="tiny muted">{ROLE_LABELS[data.user.role]}</span>
 						</div>
 						<form method="POST" action="/logout" onsubmit={clearOfflinePages}>
-							<button class="btn btn-sm btn-block"><Icon name="logout" size={15} /> Sign out</button
-							>
+							<button class="btn btn-sm btn-block">
+								<Icon name="logout" size={15} /> Sign out
+							</button>
 						</form>
 					</div>
 				</details>
 			{:else}
-				<a class="btn btn-sm signin" href="/login?next={encodeURIComponent(page.url.pathname)}"
-					>Sign in</a
-				>
+				<a class="btn btn-sm signin" href="/login?next={encodeURIComponent(page.url.pathname)}">
+					Sign in
+				</a>
 			{/if}
 			<button
 				class="hamburger"

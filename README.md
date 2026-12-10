@@ -171,6 +171,9 @@ Production build: `npm run build && node build` (adapter-node; listens on `PORT`
 
 ## Configuration
 
+Every variable is declared and validated in [`src/env.ts`](src/env.ts); an invalid value such as
+`STORAGE_DRIVER=ftp` stops the server at startup with a clear message.
+
 | Variable                                   | Default                                  | Purpose                                                                     |
 | ------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- |
 | `DATABASE_URL`                             | (required)                               | Postgres connection string. The database needs the PostGIS extension.       |
@@ -255,7 +258,7 @@ npm run import:openbeta -- --file saved-area.json --dry-run   # import a saved G
 
 | Layer      | Choice                                                                                                                       |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| App        | [SvelteKit 2](https://svelte.dev/docs/kit) + Svelte 5, TypeScript, server-rendered, `adapter-node`                           |
+| App        | [SvelteKit 3](https://svelte.dev/docs/kit) + Svelte 5 on Vite 8, TypeScript, server-rendered, `adapter-node`                 |
 | Offline    | Service worker (app shell precache, network-first pages, cache-first photos and tiles), IndexedDB outbox                     |
 | Maps       | [MapLibre GL JS](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org) vector tiles (no API key)                 |
 | Database   | PostgreSQL + [PostGIS](https://postgis.net), plain SQL migrations, [`postgres`](https://github.com/porsager/postgres) client |

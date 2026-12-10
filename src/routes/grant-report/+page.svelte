@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Icon from '$lib/components/Icon.svelte';
-	import { formatUsd } from '$lib/grant-report';
-	import { formatDate, plural } from '$lib/format';
+	import Icon from '#lib/components/Icon.svelte';
+	import { formatUsd } from '#lib/grant-report.ts';
+	import { formatDate, plural } from '#lib/format.ts';
 
 	let { data } = $props();
 	let r = $derived(data.report);
@@ -28,9 +28,9 @@
 		</div>
 		<div class="row no-print">
 			<a class="btn" href={csvHref} download><Icon name="download" /> CSV</a>
-			<button class="btn btn-dark" onclick={() => window.print()}
-				><Icon name="print" /> Print / PDF</button
-			>
+			<button class="btn btn-dark" onclick={() => window.print()}>
+				<Icon name="print" /> Print / PDF
+			</button>
 		</div>
 	</header>
 
@@ -103,19 +103,20 @@
 			<h2 class="pad">By crag</h2>
 			<div class="table-wrap">
 				<table>
-					<thead
-						><tr
-							><th>Crag</th><th class="num">Routes</th><th class="num">Bolts</th><th class="num"
-								>Anchors</th
-							></tr
-						></thead
-					>
+					<thead>
+						<tr>
+							<th>Crag</th><th class="num">Routes</th><th class="num">Bolts</th><th class="num">
+								Anchors
+							</th>
+						</tr>
+					</thead>
 					<tbody>
 						{#each r.byCrag as c (c.cragId)}
-							<tr
-								><td>{c.cragName}</td><td class="num">{c.routes}</td><td class="num">{c.bolts}</td
-								><td class="num">{c.anchors}</td></tr
-							>
+							<tr>
+								<td>{c.cragName}</td><td class="num">{c.routes}</td><td class="num">
+									{c.bolts}
+								</td><td class="num">{c.anchors}</td>
+							</tr>
 						{/each}
 					</tbody>
 				</table>
@@ -131,9 +132,9 @@
 				<table class="items">
 					<thead>
 						<tr>
-							<th>Date</th><th>Route</th><th>Position</th><th>Hardware</th><th>Removed</th><th
-								>Funding</th
-							>
+							<th>Date</th><th>Route</th><th>Position</th><th>Hardware</th><th>Removed</th><th>
+								Funding
+							</th>
 							<th class="num">Hours</th><th class="num">Cost</th>
 						</tr>
 					</thead>
@@ -141,17 +142,17 @@
 						{#each r.rows as i (i.id)}
 							<tr>
 								<td class="nowrap">{i.installedOn}</td>
-								<td
-									>{i.routeName}
+								<td>
+									{i.routeName}
 									<div class="tiny muted">
 										{i.cragName}{i.routeGrade ? ` · ${i.routeGrade}` : ''}
-									</div></td
-								>
+									</div>
+								</td>
 								<td>{i.boltKind === 'anchor' ? 'Anchor' : `Bolt ${i.boltPosition}`}</td>
-								<td class="small"
-									>{[i.brand, i.model].filter(Boolean).join(' ')}
-									<div class="tiny muted">{i.steelGrade} · {i.method}</div></td
-								>
+								<td class="small">
+									{[i.brand, i.model].filter(Boolean).join(' ')}
+									<div class="tiny muted">{i.steelGrade} · {i.method}</div>
+								</td>
 								<td class="small muted">{i.removedHardware ?? ''}</td>
 								<td class="small">{i.fundingSource ?? ''}</td>
 								<td class="num">{i.volunteerHours ?? ''}</td>

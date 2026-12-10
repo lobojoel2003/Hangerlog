@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { isUuid } from '$lib/server/form';
-import { storage } from '$lib/server/storage';
+import { db } from '#lib/server/db.ts';
+import { isUuid } from '#lib/server/form.ts';
+import { storage } from '#lib/server/storage.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params }) => {

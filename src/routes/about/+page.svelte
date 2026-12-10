@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Logo from '$lib/components/Logo.svelte';
-	import { BAND_INFO } from '$lib/risk';
-	import { ENVIRONMENT_LABELS, ENVIRONMENTS } from '$lib/domain';
-	import { expectedLife } from '$lib/risk';
-	import { VERSION_LABEL } from '$lib/version';
+	import Logo from '#lib/components/Logo.svelte';
+	import { BAND_INFO } from '#lib/risk.ts';
+	import { ENVIRONMENT_LABELS, ENVIRONMENTS } from '#lib/domain.ts';
+	import { expectedLife } from '#lib/risk.ts';
+	import { VERSION_LABEL } from '#lib/version.ts';
 
 	const steels = ['plated', '304', '316', 'hcr', 'titanium'] as const;
 	const steelNames: Record<(typeof steels)[number], string> = {
@@ -76,9 +76,9 @@
 				<div class="band band-{band}">
 					<span class="dot"></span>
 					<strong>{info.label}</strong>
-					<span class="tiny muted"
-						>{['0–24', '25–49', '50–74', '75–100'][i]} · {info.description}</span
-					>
+					<span class="tiny muted">
+						{['0–24', '25–49', '50–74', '75–100'][i]} · {info.description}
+					</span>
 				</div>
 			{/each}
 		</div>
@@ -87,18 +87,19 @@
 		<div class="table-wrap">
 			<table>
 				<thead>
-					<tr
-						><th>Steel</th>{#each ENVIRONMENTS as e (e)}<th class="num"
-								>{ENVIRONMENT_LABELS[e].split(' ')[0]}</th
-							>{/each}</tr
-					>
+					<tr>
+						<th>Steel</th>{#each ENVIRONMENTS as e (e)}<th class="num">
+								{ENVIRONMENT_LABELS[e].split(' ')[0]}
+							</th>{/each}
+					</tr>
 				</thead>
 				<tbody>
 					{#each steels as s (s)}
 						<tr>
 							<td>{steelNames[s]}</td>
-							{#each ENVIRONMENTS as e (e)}<td class="num">{expectedLife(s, 'glue-in', e, 2000)}</td
-								>{/each}
+							{#each ENVIRONMENTS as e (e)}<td class="num">
+									{expectedLife(s, 'glue-in', e, 2000)}
+								</td>{/each}
 						</tr>
 					{/each}
 				</tbody>
@@ -113,9 +114,9 @@
 	<section class="card card-pad">
 		<h2>Open data</h2>
 		<p>
-			The app is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html"
-				>GNU AGPL-3.0</a
-			>. Bolt data is published under
+			The app is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+				GNU AGPL-3.0
+			</a>. Bolt data is published under
 			<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: download it as
 			<a href="/api/export/bolts.geojson">GeoJSON</a> or <a href="/api/export/bolts.csv">CSV</a>.
 			Route data can be imported from <a href="https://openbeta.io">OpenBeta</a>.

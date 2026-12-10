@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'seed-assets');
 
+/**
+ * @param {{ seed: number, base: string, light: string, streaks: number, w?: number, h?: number, ledge?: number }} options
+ */
 function face({ seed, base, light, streaks, w = 1200, h = 1600, ledge = 0.55 }) {
 	const skyline = `M0 ${h * 0.07} C ${w * 0.2} ${h * 0.03}, ${w * 0.35} ${h * 0.09}, ${w * 0.55} ${h * 0.05} S ${w * 0.85} ${h * 0.02}, ${w} ${h * 0.06} V ${h} H 0 Z`;
 	const trees = [0.02, 0.09, 0.15, 0.84, 0.91, 0.97]
@@ -85,6 +88,7 @@ function face({ seed, base, light, streaks, w = 1200, h = 1600, ledge = 0.55 }) 
 </svg></body></html>`;
 }
 
+/** @param {{ seed: number, rusty: boolean }} options */
 function closeup({ seed, rusty }) {
 	const w = 1200;
 	const h = 900;

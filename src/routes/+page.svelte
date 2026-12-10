@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Map from '$lib/components/Map.svelte';
-	import HealthRing from '$lib/components/HealthRing.svelte';
-	import BandPill from '$lib/components/BandPill.svelte';
-	import BandBar from '$lib/components/BandBar.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import { BAND_INFO } from '$lib/risk';
-	import { ISSUE_INFO, boltLabel } from '$lib/domain';
-	import { plural, timeAgo } from '$lib/format';
+	import Map from '#lib/components/Map.svelte';
+	import HealthRing from '#lib/components/HealthRing.svelte';
+	import BandPill from '#lib/components/BandPill.svelte';
+	import BandBar from '#lib/components/BandBar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { BAND_INFO } from '#lib/risk.ts';
+	import { ISSUE_INFO, boltLabel } from '#lib/domain.ts';
+	import { plural, timeAgo } from '#lib/format.ts';
 
 	let { data } = $props();
 
@@ -69,8 +69,9 @@
 		<div class="card card-pad band-card">
 			<div class="spread">
 				<h3>Routes by condition</h3>
-				<span class="tiny muted">{data.totals.inspected_30d} bolts checked in the last 30 days</span
-				>
+				<span class="tiny muted">
+					{data.totals.inspected_30d} bolts checked in the last 30 days
+				</span>
 			</div>
 			<BandBar counts={totals.bands} />
 		</div>
@@ -115,12 +116,12 @@
 							<HealthRing health={c.health.health} band={c.health.band} size={46} />
 							<span class="cmain">
 								<strong>{c.name}</strong>
-								<span class="tiny muted"
-									>{c.region ?? ''}{c.region ? ' · ' : ''}{plural(c.routeCount, 'route')} · {plural(
+								<span class="tiny muted">
+									{c.region ?? ''}{c.region ? ' · ' : ''}{plural(c.routeCount, 'route')} · {plural(
 										c.health.openReports,
 										'open report'
-									)}</span
-								>
+									)}
+								</span>
 							</span>
 							<Icon name="chevron" />
 						</a>

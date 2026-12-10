@@ -1,4 +1,4 @@
-import { ENVIRONMENTS, ROUTE_TYPES } from '$lib/domain';
+import { ENVIRONMENTS, ROUTE_TYPES } from '#lib/domain.ts';
 import { FormError, num, oneOf, required, str, uuid } from './form';
 import type { CragInput, RouteInput } from './mutations';
 

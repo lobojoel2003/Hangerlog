@@ -1,6 +1,6 @@
-import { toCsv } from '$lib/csv';
-import { db } from '$lib/server/db';
-import { exportRows } from '$lib/server/export';
+import { toCsv } from '#lib/csv.ts';
+import { db } from '#lib/server/db.ts';
+import { exportRows } from '#lib/server/export.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {

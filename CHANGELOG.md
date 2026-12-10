@@ -7,6 +7,22 @@ CI adds a build number (the GitHub Actions run number) shown in the app footer a
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded the stack: SvelteKit 3, Vite 8, `@sveltejs/adapter-node` 6, TypeScript 6, ESLint 10,
+  maplibre-gl 6, Vitest 5, Playwright 1.65 and current GitHub Actions versions.
+- Configuration lives in the `sveltekit()` Vite plugin; `svelte.config.js` is gone and imports use
+  `#lib/…` (Node subpath imports) instead of `$lib/…`.
+- Environment variables are declared and validated in `src/env.ts`; invalid values fail at startup.
+- The service worker is type-checked against the WebWorker library and registered as an ES module.
+
+### Fixed
+
+- Filing a report offline no longer leaves the form on "Sending…" when no service worker is active.
+- The offline fallback page loads its scripts when shown for a page that was never saved.
+- Public runtime settings are cached, so saved pages start cleanly with no signal.
+- Replacement logging and report triage keep the selected bolt open after saving.
+
 ## [1.0.0] - 2026-12-10
 
 First public release.
